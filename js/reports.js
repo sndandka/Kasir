@@ -3,6 +3,9 @@
    ============================================================ */
 
 const Reports = (() => {
+  let historySales = [];
+  let historyPage = 1;
+  const itemsPerPage = 10;
 
   /* ---------- Date helpers ---------- */
   function startOfDay(ts) {
@@ -189,23 +192,39 @@ const Reports = (() => {
   }
 
   /* ---------- History View ---------- */
-  async function renderHistory() {
+  async function renderHistory(resetPage = true) {
+    if (resetPage) {
+      historyPage = 1;
+    }
+
     const tbody = document.getElementById('history-tbody');
     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px"><div class="spinner-sm"></div> Memuat riwayat...</td></tr>';
 
-    const from = dateValToTs(document.getElementById('history-date-from').value) || 0;
-    const to = dateValToTs(document.getElementById('history-date-to').value, true) || Date.now() + 86400000;
-    const allSales = await DB.getSales();
-    const sales = allSales.filter(s => s.timestamp >= from && s.timestamp <= to);
+    if (resetPage || historySales.length === 0) {
+      const from = dateValToTs(document.getElementById('history-date-from').value) || 0;
+      const to = dateValToTs(document.getElementById('history-date-to').value, true) || Date.now() + 86400000;
+      const allSales = await DB.getSales();
+      historySales = allSales.filter(s => s.timestamp >= from && s.timestamp <= to);
+    }
 
     tbody.innerHTML = '';
 
-    if (sales.length === 0) {
+    if (historySales.length === 0) {
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px">Belum ada transaksi</td></tr>';
+      document.getElementById('history-page-info').textContent = 'Halaman 1 dari 1';
+      document.getElementById('btn-history-prev').disabled = true;
+      document.getElementById('btn-history-next').disabled = true;
       return;
     }
 
-    sales.forEach(s => {
+    const totalPages = Math.ceil(historySales.length / itemsPerPage) || 1;
+    if (historyPage > totalPages) historyPage = totalPages;
+    if (historyPage < 1) historyPage = 1;
+
+    const startIdx = (historyPage - 1) * itemsPerPage;
+    const paginatedSales = historySales.slice(startIdx, startIdx + itemsPerPage);
+
+    paginatedSales.forEach(s => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${escapeHtml(s.receiptNo)}</strong></td>
@@ -223,13 +242,18 @@ const Reports = (() => {
 
     tbody.querySelectorAll('[data-view-receipt]').forEach(btn => {
       btn.addEventListener('click', async () => {
-        const sale = sales.find(s => s.id === btn.dataset.viewReceipt);
+        const sale = historySales.find(s => s.id === btn.dataset.viewReceipt);
         if (sale) {
           const settings = await DB.getSettings();
           Receipt.show(sale, settings);
         }
       });
     });
+
+    // Update pagination controls
+    document.getElementById('history-page-info').textContent = `Halaman ${historyPage} dari ${totalPages}`;
+    document.getElementById('btn-history-prev').disabled = historyPage <= 1;
+    document.getElementById('btn-history-next').disabled = historyPage >= totalPages;
   }
 
   /* ---------- Export CSV ---------- */
@@ -342,7 +366,22 @@ const Reports = (() => {
     document.getElementById('btn-export-pdf').addEventListener('click', exportPDF);
 
     // History filter
-    document.getElementById('btn-history-filter').addEventListener('click', renderHistory);
+    document.getElementById('btn-history-filter').addEventListener('click', () => renderHistory(true));
+
+    // History pagination
+    document.getElementById('btn-history-prev').addEventListener('click', () => {
+      if (historyPage > 1) {
+        historyPage--;
+        renderHistory(false);
+      }
+    });
+    document.getElementById('btn-history-next').addEventListener('click', () => {
+      const totalPages = Math.ceil(historySales.length / itemsPerPage) || 1;
+      if (historyPage < totalPages) {
+        historyPage++;
+        renderHistory(false);
+      }
+    });
 
     // Set default dates
     const today = new Date().toISOString().slice(0, 10);
