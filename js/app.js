@@ -321,13 +321,18 @@ const App = (() => {
     });
 
     // Logout
-    document.getElementById('btn-logout').addEventListener('click', () => {
+    const handleLogout = () => {
       if (confirm('Keluar dari aplikasi?')) {
         Auth.logout();
         _initialized = false;
         showLogin();
       }
-    });
+    };
+    document.getElementById('btn-logout').addEventListener('click', handleLogout);
+    const btnMobileLogout = document.getElementById('btn-mobile-logout');
+    if (btnMobileLogout) {
+      btnMobileLogout.addEventListener('click', handleLogout);
+    }
 
     // Nav items
     document.querySelectorAll('.nav-item').forEach(btn => {
