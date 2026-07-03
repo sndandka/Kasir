@@ -5,26 +5,46 @@
 
 const Inventory = (() => {
   let editingId = null;
+  let inventoryProducts = [];
+  let inventoryPage = 1;
+  const itemsPerPage = 10;
 
   /* ---------- Render Table ---------- */
-  async function render() {
+  async function render(resetPage = true) {
+    if (resetPage) {
+      inventoryPage = 1;
+    }
+
     const tbody = document.getElementById('inventory-tbody');
     tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:30px"><div class="spinner-sm"></div> Memuat data...</td></tr>';
 
-    const query = document.getElementById('inv-search').value.toLowerCase();
-    const products = (await DB.getProducts()).filter(p => {
-      const hay = [p.name, p.category, p.brand, ...(p.compatible || [])].join(' ').toLowerCase();
-      return hay.includes(query);
-    });
+    if (resetPage || inventoryProducts.length === 0) {
+      const query = document.getElementById('inv-search').value.toLowerCase();
+      const allProducts = await DB.getProducts();
+      inventoryProducts = allProducts.filter(p => {
+        const hay = [p.name, p.category, p.brand, ...(p.compatible || [])].join(' ').toLowerCase();
+        return hay.includes(query);
+      });
+    }
 
     tbody.innerHTML = '';
 
-    if (products.length === 0) {
+    if (inventoryProducts.length === 0) {
       tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:30px">Tidak ada produk ditemukan</td></tr>';
+      document.getElementById('inventory-page-info').textContent = 'Halaman 1 dari 1';
+      document.getElementById('btn-inventory-prev').disabled = true;
+      document.getElementById('btn-inventory-next').disabled = true;
       return;
     }
 
-    products.forEach(p => {
+    const totalPages = Math.ceil(inventoryProducts.length / itemsPerPage) || 1;
+    if (inventoryPage > totalPages) inventoryPage = totalPages;
+    if (inventoryPage < 1) inventoryPage = 1;
+
+    const startIdx = (inventoryPage - 1) * itemsPerPage;
+    const paginatedProducts = inventoryProducts.slice(startIdx, startIdx + itemsPerPage);
+
+    paginatedProducts.forEach(p => {
       const minStock = p.min_stock || p.minStock || 5;
       let stockBadge = '';
       if (p.stock <= 0)
@@ -67,6 +87,11 @@ const Inventory = (() => {
     tbody.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openEditModal(btn.dataset.edit)));
     tbody.querySelectorAll('[data-stock]').forEach(btn => btn.addEventListener('click', () => openStockModal(btn.dataset.stock)));
     tbody.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', () => deleteProduct(btn.dataset.delete)));
+
+    // Update pagination controls
+    document.getElementById('inventory-page-info').textContent = `Halaman ${inventoryPage} dari ${totalPages}`;
+    document.getElementById('btn-inventory-prev').disabled = inventoryPage <= 1;
+    document.getElementById('btn-inventory-next').disabled = inventoryPage >= totalPages;
   }
 
   /* ---------- Product Modal ---------- */
@@ -286,7 +311,22 @@ const Inventory = (() => {
     let searchTimer;
     document.getElementById('inv-search').addEventListener('input', () => {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => render(), 300);
+      searchTimer = setTimeout(() => render(true), 300);
+    });
+
+    // Inventory pagination
+    document.getElementById('btn-inventory-prev').addEventListener('click', () => {
+      if (inventoryPage > 1) {
+        inventoryPage--;
+        render(false);
+      }
+    });
+    document.getElementById('btn-inventory-next').addEventListener('click', () => {
+      const totalPages = Math.ceil(inventoryProducts.length / itemsPerPage) || 1;
+      if (inventoryPage < totalPages) {
+        inventoryPage++;
+        render(false);
+      }
     });
 
     document.getElementById('prod-image-file').addEventListener('change', (e) => {
