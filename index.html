@@ -88,6 +88,10 @@
           <button class="nav-item admin-only" data-view="users">
             <span class="nav-icon">👤</span> Manajemen User
           </button>
+          <button class="nav-item mobile-only-logout" id="btn-mobile-logout"
+            style="color: var(--danger); display: none;">
+            <span class="nav-icon">⏻</span> Keluar
+          </button>
         </nav>
         <div class="sidebar-footer">
           <div class="sync-status" id="sync-status">
@@ -131,6 +135,11 @@
 
         <!-- ===== VIEW: POS ===== -->
         <section id="view-pos" class="view active">
+          <!-- Mobile Tab Selector -->
+          <div class="pos-mobile-tabs">
+            <button class="pos-mobile-tab active" id="btn-m-products">📦 Produk</button>
+            <button class="pos-mobile-tab" id="btn-m-cart">🛒 Keranjang (<span id="m-cart-count">0</span>)</button>
+          </div>
           <div class="pos-layout">
             <!-- Left: Products -->
             <div class="pos-products">
