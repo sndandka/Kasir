@@ -230,6 +230,13 @@ const POS = (() => {
       });
     });
 
+    // Update mobile cart count badge
+    const elMCartCount = document.getElementById('m-cart-count');
+    if (elMCartCount) {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      elMCartCount.textContent = totalQty;
+    }
+
     updateSummary();
   }
 
@@ -418,6 +425,25 @@ const POS = (() => {
 
     // Pay button
     document.getElementById('btn-pay').addEventListener('click', processCheckout);
+
+    // Mobile Tabs
+    const btnMProducts = document.getElementById('btn-m-products');
+    const btnMCart = document.getElementById('btn-m-cart');
+    const posLayout = document.querySelector('.pos-layout');
+
+    if (btnMProducts && btnMCart && posLayout) {
+      btnMProducts.addEventListener('click', () => {
+        btnMProducts.classList.add('active');
+        btnMCart.classList.remove('active');
+        posLayout.classList.remove('show-cart');
+      });
+
+      btnMCart.addEventListener('click', () => {
+        btnMCart.classList.add('active');
+        btnMProducts.classList.remove('active');
+        posLayout.classList.add('show-cart');
+      });
+    }
   }
 
   return { init, refresh, recalculate };
