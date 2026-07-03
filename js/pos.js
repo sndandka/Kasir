@@ -166,23 +166,23 @@ const POS = (() => {
       const variants = prod && prod.variant ? prod.variant.split(',').map(v => v.trim()).filter(Boolean) : [];
 
       row.innerHTML = `
-        <div class="ci-main-row" style="display:flex; align-items:center; gap:10px; width:100%;">
+        <div class="ci-main-row">
           ${thumbHtml}
-          <div class="ci-info" style="flex:1; min-width:0;">
-            <div class="ci-name" style="font-weight:600; font-size:12.5px; line-height:1.3; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
-            <div class="ci-price" style="font-size:11.5px; color:var(--text-muted); font-weight:500; margin-top:2px;">${formatRupiah(item.price)}</div>
+          <div class="ci-info">
+            <div class="ci-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+            <div class="ci-price">${formatRupiah(item.price)}</div>
           </div>
           <div class="ci-qty-group">
             <button class="ci-qty-btn" data-dec="${idx}">−</button>
             <span class="ci-qty-val">${item.qty}</span>
             <button class="ci-qty-btn" data-inc="${idx}">+</button>
           </div>
-          <div class="ci-subtotal" style="font-size:13px; font-weight:700; color:var(--text); min-width:60px; text-align:right;">${formatRupiah(item.lineTotal)}</div>
+          <div class="ci-subtotal">${formatRupiah(item.lineTotal)}</div>
           <button class="ci-remove" data-remove="${idx}" title="Hapus">✕</button>
         </div>
-        <div class="ci-meta-row" style="display:flex; gap:8px; width:100%; padding-left:50px;">
-          <input type="text" class="ci-brand-input" data-idx="${idx}" placeholder="Merk..." value="${escapeHtml(item.selectedBrand || '')}" style="flex:1; min-width:0; padding:6px 10px; font-size:11px; border-radius:6px; border:1px solid var(--border); background:#fff;">
-          <input list="colors-${idx}" class="ci-color-input" data-idx="${idx}" placeholder="Warna..." value="${escapeHtml(item.selectedColor || '')}" style="flex:1; min-width:0; padding:6px 10px; font-size:11px; border-radius:6px; border:1px solid var(--border); background:#fff;">
+        <div class="ci-meta-row">
+          <input type="text" class="ci-brand-input" data-idx="${idx}" placeholder="Merk..." value="${escapeHtml(item.selectedBrand || '')}">
+          <input list="colors-${idx}" class="ci-color-input" data-idx="${idx}" placeholder="Warna..." value="${escapeHtml(item.selectedColor || '')}">
           <datalist id="colors-${idx}">
             ${variants.map(v => `<option value="${escapeHtml(v)}">`).join('')}
           </datalist>
