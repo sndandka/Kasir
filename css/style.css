@@ -964,3 +964,16 @@ input[disabled] { background: #f8fafc; color: var(--text-muted); }
   .product-card .pc-price { font-size: 12px; }
   .pc-image { height: 90px; }
 }
+
+/* ===== Pagination Styling ===== */
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 8px 0;
+}
+.pagination-container button {
+  min-width: 100px;
+  justify-content: center;
+}
