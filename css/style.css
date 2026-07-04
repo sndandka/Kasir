@@ -938,24 +938,9 @@ input[disabled] { background: #f8fafc; color: var(--text-muted); }
   .form-row { grid-template-columns: 1fr; }
   .view-header { flex-direction: column; align-items: flex-start; }
   
-  /* Compact top-header on mobile */
+  /* Hide top-header on mobile */
   .top-header {
-    padding: 8px 14px;
-    height: 48px;
-  }
-  .top-header-title {
-    font-size: 14px;
-  }
-  .header-user-text {
     display: none;
-  }
-  .header-chevron {
-    display: none;
-  }
-  .header-user-info {
-    padding: 4px;
-    border: none;
-    background: transparent;
   }
 
   /* POS view mobile optimization */
