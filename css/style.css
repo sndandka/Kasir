@@ -852,10 +852,6 @@ input[disabled] {
   padding: 20px 24px;
 }
 
-.view-container {
-  padding: 20px 24px;
-}
-
 /* ===== Views ===== */
 .view {
   display: none;
