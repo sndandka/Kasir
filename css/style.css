@@ -1044,9 +1044,48 @@ input[disabled] { background: #f8fafc; color: var(--text-muted); }
     font-size: 12.5px;
   }
 
-  /* Cart item inputs full width on mobile */
+  /* Cart item layout on mobile */
+  .ci-main-row {
+    display: grid;
+    grid-template-areas: 
+      "thumb info remove"
+      "thumb qty subtotal";
+    grid-template-columns: auto 1fr auto;
+    gap: 8px 12px;
+    align-items: center;
+  }
+  .ci-thumb {
+    grid-area: thumb;
+    align-self: center;
+  }
+  .ci-info {
+    grid-area: info;
+  }
+  .ci-qty-group {
+    grid-area: qty;
+    justify-self: start;
+  }
+  .ci-qty-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+  .ci-qty-val {
+    width: 26px;
+    font-size: 14px;
+  }
+  .ci-subtotal {
+    grid-area: subtotal;
+    font-size: 14px;
+    text-align: right;
+  }
+  .ci-remove {
+    grid-area: remove;
+    justify-self: end;
+  }
   .ci-meta-row {
     padding-left: 0;
+    margin-top: 8px;
   }
   .ci-meta-row input {
     padding: 8px 10px;
