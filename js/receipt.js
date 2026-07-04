@@ -202,7 +202,6 @@ const Receipt = (() => {
     document.getElementById('receipt-content').innerHTML = html;
     App.openModal('modal-receipt');
 
-    document.getElementById('btn-print-receipt').onclick = () => printWeb(transaction, settings);
     document.getElementById('btn-print-bt').onclick = () => printBluetooth(transaction, settings);
   }
 
@@ -269,32 +268,6 @@ const Receipt = (() => {
       <div class="r-line"></div>
       <div class="r-center" style="font-size:11px">${escapeHtml(footer)}</div>
     `;
-  }
-
-  function printWeb(t, settings) {
-    const printerWidth = settings.printerSize === '80' ? '80mm' : '58mm';
-    const html = `
-      <!DOCTYPE html><html><head>
-      <meta charset="UTF-8">
-      <style>
-        @media print { body { width:${printerWidth}; margin:0; } }
-        body { font-family:'Courier New',monospace; font-size:11px; width:${printerWidth};
-               margin:0 auto; padding:4px; line-height:1.5; }
-        .r-center { text-align:center; }
-        .r-bold { font-weight:700; }
-        .r-line { border-top:1px dashed #000; margin:6px 0; }
-        .r-row { display:flex; justify-content:space-between; }
-        .r-item-name { font-weight:600; }
-      </style>
-      </head><body>
-      ${buildReceiptHTML(t, settings)}
-      </body></html>
-    `;
-    const win = window.open('', '_blank', 'width=400,height=600');
-    win.document.write(html);
-    win.document.close();
-    win.focus();
-    setTimeout(() => { win.print(); win.close(); }, 300);
   }
 
   return { show };
